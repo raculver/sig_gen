@@ -1,3 +1,15 @@
+# STM32CubeIDE / Eclipse
+.settings/
+.metadata/
+*.launch
+
+# Build output
+Debug/
+Release/
+
+# IDE temporary files
+*.bak
+
 # Prerequisites
 *.d
 
