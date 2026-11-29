@@ -59,6 +59,12 @@ UART_HandleTypeDef huart2;
 uint8_t rx_char;
 char rx_buffer[RX_BUFFER_SIZE];
 uint8_t rx_index = 0;
+
+
+// buffer for DAC
+#define DAC_BUFFER_SIZE 64
+uint16_t dac_triangle[DAC_BUFFER_SIZE];
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -72,6 +78,7 @@ static void MX_USART2_UART_Init(void);
 /* USER CODE BEGIN PFP */
 void Process_UART_Command(char *command);
 void Print_PCLK1_Frequency(void);
+void Generate_Triangle_Wave(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -116,9 +123,30 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
   // start DAC and timers
+
+  // I used these for inbuilt HW triangle wave generator.. commented out for ring buffer DMA approach.
   //HAL_TIM_Base_Start(&htim2);
-  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);  // Apparently these aren't done in Init functions
-  HAL_DAC_Start(&hdac, DAC_CHANNEL_1); // Apparently these aren't done in Init functions
+  //HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);  // Apparently these aren't done in Init functions
+  //HAL_DAC_Start(&hdac, DAC_CHANNEL_1); // Apparently these aren't done in Init functions
+
+  // Start DAC DMA in circular mode
+  Generate_Triangle_Wave();
+  if (HAL_DAC_Start_DMA(&hdac,
+                        DAC_CHANNEL_1,
+                        (uint32_t*)dac_triangle,
+                        DAC_BUFFER_SIZE,
+                        DAC_ALIGN_12B_R) != HAL_OK)
+  {
+      Error_Handler();
+  }
+
+  // Start TIM2 to generate DAC triggers
+  if (HAL_TIM_PWM_Start(&htim2,
+		  	  	  	  	TIM_CHANNEL_1) != HAL_OK)
+  {
+      Error_Handler();
+  }
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -245,11 +273,8 @@ static void MX_DAC_Init(void)
 
   /** Configure Triangle wave generation on DAC OUT1
   */
-  if (HAL_DACEx_TriangleWaveGenerate(&hdac, DAC_CHANNEL_1, DAC_TRIANGLEAMPLITUDE_4095) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN DAC_Init 2 */
+  // commented out for custom triangle gen
+  //if (HAL_DACEx_TriangleWaveGenerate(&hdac, DAC_CHANNEL_1, DAC_TRIANGLEAMPLITUDE_4095) != HAL_OK)  {    Error_Handler();  }  /* USER CODE BEGIN DAC_Init 2 */
 
   /* USER CODE END DAC_Init 2 */
 
@@ -462,6 +487,18 @@ static void MX_GPIO_Init(void)
 //        HAL_UART_Receive_IT(&huart2, &rx_char, 1);
 //    }
 //}
+
+void Generate_Triangle_Wave(void)
+{
+	uint16_t half_buffer = DAC_BUFFER_SIZE/2;
+    for (uint32_t i = 0; i < DAC_BUFFER_SIZE; i++)
+    {
+        if (i < half_buffer)
+            dac_triangle[i] = (i * 4095U) / half_buffer;
+        else
+            dac_triangle[i] = ((DAC_BUFFER_SIZE - i) * 4095U) / half_buffer;
+    }
+}
 
 void Process_UART_Command(char *command)
 {
