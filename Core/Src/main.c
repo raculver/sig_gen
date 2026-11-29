@@ -301,7 +301,7 @@ static void MX_TIM2_Init(void)
   htim2.Instance = TIM2;
   htim2.Init.Prescaler = 89;
   htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 999;
+  htim2.Init.Period = 9; // corresponds to 17.8 kHz PWM freq ...  triangle signal will be DAC_BUFFER_SIZE times slower than this... 278Hz for buffer length 64
   htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
   if (HAL_TIM_PWM_Init(&htim2) != HAL_OK)
@@ -490,13 +490,15 @@ static void MX_GPIO_Init(void)
 
 void Generate_Triangle_Wave(void)
 {
-	uint16_t half_buffer = DAC_BUFFER_SIZE/2;
+    uint16_t half_buffer = DAC_BUFFER_SIZE / 2;
+
     for (uint32_t i = 0; i < DAC_BUFFER_SIZE; i++)
     {
         if (i < half_buffer)
-            dac_triangle[i] = (i * 4095U) / half_buffer;
+            dac_triangle[i] = (i * 4095U) / (half_buffer - 1);
         else
-            dac_triangle[i] = ((DAC_BUFFER_SIZE - i) * 4095U) / half_buffer;
+            dac_triangle[i] = ((DAC_BUFFER_SIZE - 1 - i) * 4095U)
+                              / (half_buffer - 1);
     }
 }
 
