@@ -1,46 +1,8 @@
-/* USER CODE BEGIN Header */
-/**
-  ******************************************************************************
-  * @file           : main.c
-  * @brief          : Main program body
-  ******************************************************************************
-  * @attention
-  *
-  * Copyright (c) 2026 STMicroelectronics.
-  * All rights reserved.
-  *
-  * This software is licensed under terms that can be found in the LICENSE file
-  * in the root directory of this software component.
-  * If no LICENSE file comes with this software, it is provided AS-IS.
-  *
-  ******************************************************************************
-  */
-/* USER CODE END Header */
-/* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
-/* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN Includes */
-
-/* USER CODE END Includes */
-
-/* Private typedef -----------------------------------------------------------*/
-/* USER CODE BEGIN PTD */
-
-/* USER CODE END PTD */
-
-/* Private define ------------------------------------------------------------*/
-/* USER CODE BEGIN PD */
-
-/* USER CODE END PD */
-
-/* Private macro -------------------------------------------------------------*/
-/* USER CODE BEGIN PM */
-
-/* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
 DAC_HandleTypeDef hdac;
@@ -52,14 +14,11 @@ DMA_HandleTypeDef hdma_tim5_ch1;
 
 UART_HandleTypeDef huart2;
 
-/* USER CODE BEGIN PV */
-
-// Received message over UART
+/* Received message over UART*/
 #define RX_BUFFER_SIZE 64
 uint8_t rx_char;
 char rx_buffer[RX_BUFFER_SIZE];
 uint8_t rx_index = 0;
-/* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
@@ -69,43 +28,17 @@ static void MX_DAC_Init(void);
 static void MX_TIM2_Init(void);
 static void MX_TIM5_Init(void);
 static void MX_USART2_UART_Init(void);
-/* USER CODE BEGIN PFP */
 void Process_UART_Command(char *command);
 void Print_PCLK1_Frequency(void);
-/* USER CODE END PFP */
 
-/* Private user code ---------------------------------------------------------*/
-/* USER CODE BEGIN 0 */
-
-/* USER CODE END 0 */
-
-/**
-  * @brief  The application entry point.
-  * @retval int
-  */
 int main(void)
 {
-
-  /* USER CODE BEGIN 1 */
-
-  /* USER CODE END 1 */
-
-  /* MCU Configuration--------------------------------------------------------*/
-
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
-
-  /* USER CODE BEGIN Init */
-
-  /* USER CODE END Init */
-
+  
   /* Configure the system clock */
   SystemClock_Config();
-
-  /* USER CODE BEGIN SysInit */
-
-  /* USER CODE END SysInit */
-
+  
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_DMA_Init();
@@ -113,16 +46,10 @@ int main(void)
   MX_TIM2_Init();
   MX_TIM5_Init();
   MX_USART2_UART_Init();
-  /* USER CODE BEGIN 2 */
-
-  // start DAC and timers
-  //HAL_TIM_Base_Start(&htim2);
+  
+  /* Execution Starts / Start DAC and timers */
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);  // Apparently these aren't done in Init functions
   HAL_DAC_Start(&hdac, DAC_CHANNEL_1); // Apparently these aren't done in Init functions
-  /* USER CODE END 2 */
-
-  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
   const uint8_t msg_start[] = "Starting comms on UART\r\n";
   HAL_UART_Transmit(&huart2, (uint8_t*)msg_start, sizeof(msg_start) - 1, 1000);
   Print_PCLK1_Frequency();
@@ -132,22 +59,6 @@ int main(void)
   {
 	  if (HAL_UART_Receive(&huart2, &rx_char, 1, HAL_MAX_DELAY) == HAL_OK)
 	  {
-//	      if (rx_char == '\r' || rx_char == '\n')
-//	      {
-//	          rx_buffer[rx_index] = '\0';
-//
-//	          char reply[RX_BUFFER_SIZE + 32];
-//	          snprintf(reply, sizeof(reply), "Message received: %s\r\n", rx_buffer);
-//	          HAL_UART_Transmit(&huart2, (uint8_t*)reply, strlen(reply), HAL_MAX_DELAY);
-//	          rx_index = 0;
-//
-//
-//	          Update_TIM2();
-//	      }
-//	      else if (rx_index < RX_BUFFER_SIZE - 1)
-//	      {
-//	          rx_buffer[rx_index++] = rx_char;
-//	      }
 		  if (rx_char == '\r' || rx_char == '\n')
 		  {
 		      if (rx_index > 0)
@@ -164,20 +75,15 @@ int main(void)
 	  }
 
   }
-  /* USER CODE END 3 */
 }
 
-/**
-  * @brief System Clock Configuration
-  * @retval None
-  */
+
 void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
 
-  /** Configure the main internal regulator output voltage
-  */
+  /* Configure the main internal regulator output voltage*/
   __HAL_RCC_PWR_CLK_ENABLE();
   __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE3);
 
@@ -249,10 +155,6 @@ static void MX_DAC_Init(void)
   {
     Error_Handler();
   }
-  /* USER CODE BEGIN DAC_Init 2 */
-
-  /* USER CODE END DAC_Init 2 */
-
 }
 
 /**
@@ -370,14 +272,6 @@ static void MX_TIM5_Init(void)
   */
 static void MX_USART2_UART_Init(void)
 {
-
-  /* USER CODE BEGIN USART2_Init 0 */
-
-  /* USER CODE END USART2_Init 0 */
-
-  /* USER CODE BEGIN USART2_Init 1 */
-
-  /* USER CODE END USART2_Init 1 */
   huart2.Instance = USART2;
   huart2.Init.BaudRate = 115200;
   huart2.Init.WordLength = UART_WORDLENGTH_8B;
@@ -390,15 +284,8 @@ static void MX_USART2_UART_Init(void)
   {
     Error_Handler();
   }
-  /* USER CODE BEGIN USART2_Init 2 */
-
-  /* USER CODE END USART2_Init 2 */
-
 }
 
-/**
-  * Enable DMA controller clock
-  */
 static void MX_DMA_Init(void)
 {
 
@@ -415,59 +302,15 @@ static void MX_DMA_Init(void)
 
 }
 
-/**
-  * @brief GPIO Initialization Function
-  * @param None
-  * @retval None
-  */
 static void MX_GPIO_Init(void)
 {
-  /* USER CODE BEGIN MX_GPIO_Init_1 */
-
-  /* USER CODE END MX_GPIO_Init_1 */
-
-  /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOA_CLK_ENABLE();
-
-  /* USER CODE BEGIN MX_GPIO_Init_2 */
-
-  /* USER CODE END MX_GPIO_Init_2 */
 }
-
-/* USER CODE BEGIN 4 */
-// Interrupt approach not used for now.
-//void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
-//{
-//    const uint8_t reply2[] = "firing callback\r\n";
-//    HAL_UART_Transmit(&huart2, (uint8_t*)reply2,
-//                      sizeof(reply2) - 1, HAL_MAX_DELAY);
-//
-//    if (huart->Instance == USART2)
-//    {
-//        if (rx_char == '\r' || rx_char == '\n')
-//        {
-//            rx_buffer[rx_index] = '\0';
-//
-//            const uint8_t reply[] = "Message received\r\n";
-//            HAL_UART_Transmit(&huart2, (uint8_t*)reply,
-//                              sizeof(reply) - 1, HAL_MAX_DELAY);
-//
-//            rx_index = 0;
-//        }
-//        else if (rx_index < RX_BUFFER_SIZE - 1)
-//        {
-//            rx_buffer[rx_index++] = rx_char;
-//        }
-//
-//        HAL_UART_Receive_IT(&huart2, &rx_char, 1);
-//    }
-//}
 
 void Process_UART_Command(char *command)
 {
-
 	// ftrigger = base clock / (prescaler + 1) (period + 1)
-// PWM freq is 270
+	// PWM freq is 270
     if (strncmp(command, "PRESCALER=", 10) == 0)
     {
         uint32_t value = atoi(command + 10);
@@ -503,14 +346,6 @@ void Process_UART_Command(char *command)
     }
 }
 
-void Update_TIM2(uint32_t prescaler, uint32_t period)
-{
-    __HAL_TIM_SET_PRESCALER(&htim2, prescaler);
-    __HAL_TIM_SET_AUTORELOAD(&htim2, period);
-
-    __HAL_TIM_SET_COUNTER(&htim2, 0);
-}
-
 void Print_PCLK1_Frequency(void)
 {
     char msg[64];
@@ -543,13 +378,10 @@ void Print_PCLK1_Frequency(void)
   */
 void Error_Handler(void)
 {
-  /* USER CODE BEGIN Error_Handler_Debug */
-  /* User can add his own implementation to report the HAL error return state */
   __disable_irq();
   while (1)
   {
   }
-  /* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT
 /**
